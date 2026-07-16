@@ -1,0 +1,2361 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nusantara Quest- Petualangan 8-Bit Keliling Indonesia</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<!-- Tambahkan font baru yang mudah dibaca -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+        }
+
+        :root {
+            --pixel-red: #D32F2F;
+            --pixel-orange: #F57C00;
+            --pixel-yellow: #FBC02D;
+            --pixel-green: #388E3C;
+            --pixel-blue: #1976D2;
+            --pixel-ocean: #1565C0;
+            --pixel-land: #4CAF50;
+            --pixel-brown: #6D4C41;
+            --pixel-white: #FAFAFA;
+            --pixel-black: #212121;
+        }
+
+        body {
+    font-family: 'Press Start 2P', cursive;
+    background: var(--pixel-ocean);
+    min-height: 100vh;
+    overflow: hidden; /* Ganti overflow-x hidden jadi overflow hidden */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0; /* Hapus padding */
+    margin: 0; /* Tambahkan margin 0 */
+}
+
+
+        /* Animated Ocean Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                repeating-linear-gradient(0deg, transparent 0px, transparent 3px, rgba(255,255,255,0.05) 3px, rgba(255,255,255,0.05) 6px),
+                repeating-linear-gradient(90deg, transparent 0px, transparent 3px, rgba(255,255,255,0.05) 3px, rgba(255,255,255,0.05) 6px);
+            pointer-events: none;
+            animation: waves 4s linear infinite;
+        }
+
+        @keyframes waves {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(6px); }
+        }
+
+        .game-container {
+    width: 100vw; /* Full viewport width */
+    height: 100vh; /* Full viewport height */
+    max-width: 100%; /* Hilangkan max-width limit */
+    position: relative;
+}
+
+
+        /* Wooden Frame Border */
+        .wood-frame {
+    border: 16px solid;
+    border-image: repeating-linear-gradient(
+        45deg,
+        #8B4513 0px,
+        #8B4513 8px,
+        #A0522D 8px,
+        #A0522D 16px,
+        #6F4E37 16px,
+        #6F4E37 24px
+    ) 16;
+    box-shadow: 
+        0 0 0 4px #4A3022,
+        0 8px 32px rgba(0,0,0,0.5),
+        inset 0 0 0 2px rgba(255,255,255,0.1);
+    background: var(--pixel-blue);
+    position: relative;
+    width: 100%; /* Tambahkan */
+    height: 100vh; /* Tambahkan - full height */
+    overflow-y: auto; /* Tambahkan - untuk scroll kalau konten panjang */
+}
+
+
+        /* Top Stats Bar */
+        .stats-bar {
+            background: linear-gradient(to right, #2E7D32 0%, #43A047 50%, #2E7D32 100%);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            border-bottom: 4px solid var(--pixel-black);
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0,0,0,0.3);
+            padding: 8px 16px;
+            border: 3px solid var(--pixel-white);
+            box-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+        }
+
+        .stat-icon {
+            font-size: 20px;
+            filter: drop-shadow(2px 2px 0 rgba(0,0,0,0.5));
+        }
+
+        .stat-value {
+            color: var(--pixel-white);
+            font-size: 18px;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.7);
+        }
+
+        /* Main Content */
+        .screen {
+            display: none;
+            min-height: 500px;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+     /* Menu Screen with Map Background */
+.menu-screen {
+    position: relative;
+    padding: 40px 20px;
+    background-image: url('assets/home.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    overflow: hidden;
+    min-height: 100%; /* Tambahkan ini */
+}
+
+
+/* Hapus atau nonaktifkan pixel-map */
+.pixel-map {
+    display: none;
+}
+
+/* Opsional: Jika mau tambah overlay gelap untuk kontras teks */
+.menu-screen::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.2); /* Overlay hitam transparan */
+    z-index: 0;
+}
+
+/* Pastikan konten di atas background */
+.title-container,
+.start-button-container,
+.menu-buttons {
+    position: relative;
+    z-index: 2;
+}
+
+
+        /* Pixel Map Background */
+       /* .pixel-map {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--pixel-ocean);
+            opacity: 0.6;
+        }*/
+
+        /* Islands on map */
+        .pixel-map::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 30%, var(--pixel-land) 0%, var(--pixel-land) 60px, transparent 60px),
+                radial-gradient(circle at 45% 40%, var(--pixel-land) 0%, var(--pixel-land) 80px, transparent 80px),
+                radial-gradient(circle at 65% 35%, var(--pixel-land) 0%, var(--pixel-land) 70px, transparent 70px),
+                radial-gradient(circle at 75% 50%, var(--pixel-land) 0%, var(--pixel-land) 50px, transparent 50px),
+                radial-gradient(circle at 55% 55%, var(--pixel-land) 0%, var(--pixel-land) 40px, transparent 40px),
+                radial-gradient(circle at 85% 65%, var(--pixel-land) 0%, var(--pixel-land) 60px, transparent 60px);
+            filter: drop-shadow(2px 2px 0 rgba(0,0,0,0.3));
+        }
+
+        /* Volcanoes on islands */
+        .pixel-map::after {
+            content: '🌋';
+            position: absolute;
+            top: 25%;
+            left: 18%;
+            font-size: 24px;
+            filter: drop-shadow(1px 1px 0 rgba(0,0,0,0.5));
+        }
+
+        /* Title */
+        .title-container {
+            position: relative;
+            text-align: center;
+            margin-bottom: 40px;
+            z-index: 2;
+        }
+
+        .game-title {
+            font-size: 48px;
+            color: var(--pixel-yellow);
+            text-shadow: 
+                4px 4px 0 var(--pixel-red),
+                6px 6px 0 rgba(0,0,0,0.5);
+            margin-bottom: 16px;
+            letter-spacing: 2px;
+            line-height: 1.4;
+            animation: titleFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes titleFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: var(--pixel-white);
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.7);
+            letter-spacing: 1px;
+        }
+
+        /* Start Button */
+        .start-button-container {
+            position: relative;
+            text-align: center;
+            margin: 60px 0 40px 0;
+            z-index: 2;
+        }
+
+        .start-button {
+            background: linear-gradient(to bottom, #E53935 0%, #C62828 100%);
+            color: var(--pixel-white);
+            font-family: 'Press Start 2P', cursive;
+            font-size: 20px;
+            padding: 20px 50px;
+            border: 4px solid var(--pixel-yellow);
+            box-shadow: 
+                0 6px 0 #B71C1C,
+                0 8px 0 rgba(0,0,0,0.3),
+                inset 0 2px 0 rgba(255,255,255,0.3);
+            cursor: pointer;
+            position: relative;
+            transition: all 0.1s;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .start-button:hover {
+            transform: translateY(2px);
+            box-shadow: 
+                0 4px 0 #B71C1C,
+                0 6px 0 rgba(0,0,0,0.3),
+                inset 0 2px 0 rgba(255,255,255,0.3);
+        }
+
+        .start-button:active {
+            transform: translateY(6px);
+            box-shadow: 
+                0 0 0 #B71C1C,
+                0 2px 0 rgba(0,0,0,0.3),
+                inset 0 2px 0 rgba(255,255,255,0.3);
+        }
+
+        /* Menu Buttons Grid */
+        .menu-buttons {
+            position: relative;
+            z-index: 2;
+            background: rgba(21, 101, 192, 0.8);
+            border: 4px solid rgba(255,255,255,0.3);
+            padding: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+        }
+
+  .menu-icon-btn {
+    /* Background jadi transparan + blur */
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    
+    border: 3px solid rgba(255, 255, 255, 0.4);
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.menu-icon-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 3px 6px 0 rgba(0,0,0,0.3);
+    background: var(--pixel-yellow);
+}
+
+.menu-icon-btn:active {
+    transform: translateY(0);
+    box-shadow: 1px 1px 0 rgba(0,0,0,0.3);
+}
+
+/* Style untuk emoji icon (jika masih mau pakai emoji) */
+.menu-icon {
+    font-size: 32px;
+    filter: drop-shadow(1px 1px 0 rgba(0,0,0,0.3));
+}
+
+/* Style BARU untuk gambar custom icon */
+.menu-icon-img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    filter: drop-shadow(2px 2px 0 rgba(0,0,0,0.3));
+    transition: transform 0.2s ease;
+    /* Untuk pixel art yang tajam */
+    image-rendering: pixelated;
+    image-rendering: -moz-crisp-edges;
+    image-rendering: crisp-edges;
+}
+
+/* Animasi gambar saat hover */
+.menu-icon-btn:hover .menu-icon-img {
+    transform: scale(1.15);
+}
+
+/* Gambar kembali normal saat active */
+.menu-icon-btn:active .menu-icon-img {
+    transform: scale(1);
+}
+
+.menu-label {
+    font-size: 12px;
+    color: var(--pixel-black);
+    text-align: center;
+    line-height: 1.4;
+}
+
+
+        .menu-label {
+            font-size: 12px;
+            color: var(--pixel-black);
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        /* Islands Map Screen */
+        .map-container {
+            padding: 30px 20px;
+            background: var(--pixel-blue);
+            min-height: 600px;
+        }
+
+        .map-title {
+            font-size: 20px;
+            color: var(--pixel-yellow);
+            text-align: center;
+            text-shadow: 3px 3px 0 rgba(0,0,0,0.5);
+            margin-bottom: 30px;
+        }
+
+        .islands-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            max-width: 900px;
+            margin: 0 auto 30px;
+        }
+
+        .island-card.island-sumatra { background-image: url("assets/card-sumatra.jpg"); }
+.island-card.island-jawa { background-image: url("assets/card-jawa.jpg"); }
+.island-card.island-kalimantan { background-image: url("assets/card-kalimantan.jpg"); }
+.island-card.island-sulawesi { background-image: url("assets/card-sulawesi.jpg"); }
+.island-card.island-bali { background-image: url("assets/card-bali.jpg"); }
+.island-card.island-papua { background-image: url("assets/card-papua.jpg"); }
+
+.island-card{
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+       .island-card{
+  border: 4px solid var(--pixel-black);
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.1s;
+  box-shadow: 4px 4px 0 rgba(0,0,0,0.3);
+  position: relative;
+
+  /* BACKGROUND GAMBAR */
+  background-image: url("assets/home.png"); /* ganti nama file */
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  overflow: hidden;
+}
+
+        .island-card:hover:not(.locked) {
+            transform: translateY(-4px);
+            box-shadow: 4px 8px 0 rgba(0,0,0,0.3);
+            background: var(--pixel-yellow);
+        }
+
+       .island-card.locked{
+  opacity: 0.65;
+  filter: grayscale(100%);
+  cursor: not-allowed;
+}
+
+.island-card.completed{
+  border-color: var(--pixel-orange);
+}
+
+
+        .island-icon {
+            font-size: 48px;
+            text-align: center;
+            margin-bottom: 12px;
+            filter: drop-shadow(2px 2px 0 rgba(0,0,0,0.3));
+        }
+
+        .island-name {
+            font-size: 14px;
+            color: var(--pixel-white);
+            text-align: center;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.7);
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .island-progress {
+            font-size: 12px;
+            color: var(--pixel-black);
+            text-align: center;
+            background: rgba(255,255,255,0.8);
+            padding: 4px 8px;
+            border: 2px solid var(--pixel-black);
+        }
+
+        .island-lock {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 24px;
+        }
+
+        /* Quiz Screen */
+        .quiz-container {
+            padding: 30px 20px;
+            background: var(--pixel-blue);
+            min-height: 600px;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border: 3px solid var(--pixel-white);
+        }
+
+        .quiz-island {
+            font-size: 16px;
+            color: var(--pixel-yellow);
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.7);
+        }
+
+        .quiz-progress {
+            font-size: 14px;
+            color: var(--pixel-white);
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.7);
+        }
+
+        .timer-box {
+            background: var(--pixel-red);
+            color: var(--pixel-white);
+            padding: 10px 20px;
+            border: 3px solid var(--pixel-yellow);
+            font-size: 16px;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+            box-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+        }
+
+        .timer.warning {
+            animation: blinkTimer 0.5s infinite;
+        }
+
+        @keyframes blinkTimer {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .question-box {
+    background: var(--pixel-white);
+    border: 4px solid var(--pixel-black);
+    padding: 25px;
+    margin-bottom: 25px;
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.3);
+}
+
+       .question-text {
+    font-family: 'Poppins', sans-serif; /* Font baru yang mudah dibaca */
+    font-size: 24px; /* Ukuran lebih besar */
+    font-weight: 600; /* Semi-bold */
+    color: var(--pixel-black);
+    line-height: 1.6;
+}
+/* Tambahkan di bagian CSS */
+.question-img {
+    display: block;
+    max-width: 100%;       /* Agar tidak melebar keluar kotak */
+    max-height: 200px;     /* Batasi tinggi gambar */
+    margin: 0 auto 15px;   /* Posisi tengah dan jarak ke teks soal */
+    border: 3px solid var(--pixel-black);
+    border-radius: 4px;
+    object-fit: contain;   /* Menjaga proporsi gambar */
+    background: #fff;      /* Background putih jika gambar transparan */
+}
+
+/* Khusus tampilan HP */
+@media (max-width: 768px) {
+    .question-img {
+        max-height: 120px; /* Perkecil sedikit untuk HP */
+        margin-bottom: 10px;
+    }
+}
+
+        .answers-container {
+            display: grid;
+            gap: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+       .answer-btn {
+    background: var(--pixel-white);
+    border: 4px solid var(--pixel-black);
+    padding: 18px 20px;
+    cursor: pointer;
+    transition: all 0.1s;
+    text-align: left;
+    font-family: 'Poppins', sans-serif; /* Font baru yang mudah dibaca */
+    font-size: 20px; /* Ukuran lebih besar */
+    font-weight: 400; /* Regular weight */
+    color: var(--pixel-black);
+    box-shadow: 3px 3px 0 rgba(0,0,0,0.3);
+    line-height: 1.6;
+}
+
+        .answer-btn:hover:not(:disabled) {
+            transform: translateX(3px);
+            background: var(--pixel-yellow);
+            box-shadow: 3px 6px 0 rgba(0,0,0,0.3);
+        }
+
+        .answer-btn:active:not(:disabled) {
+            transform: translateX(0);
+            box-shadow: 1px 1px 0 rgba(0,0,0,0.3);
+        }
+
+        .answer-btn.correct {
+            background: var(--pixel-green);
+            color: var(--pixel-white);
+            border-color: #2E7D32;
+            animation: correctBlink 0.3s;
+        }
+
+        .answer-btn.wrong {
+            background: var(--pixel-red);
+            color: var(--pixel-white);
+            border-color: #C62828;
+            animation: shake 0.5s;
+        }
+
+        @keyframes correctBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        /* No Answer Notification */
+        .no-answer-notif {
+            display: none;
+            background: rgba(211, 47, 47, 0.95);
+            color: white;
+            padding: 15px 20px;
+            border: 4px solid #fff;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 12px;
+            text-align: center;
+            margin: 20px auto;
+            max-width: 400px;
+            animation: shake 0.5s ease-in-out;
+            box-shadow: 4px 4px 0 rgba(0,0,0,0.3);
+        }
+
+        .no-answer-notif.show {
+            display: block;
+        }
+
+        /* Results Screen */
+        .results-container {
+            padding: 40px 20px;
+            background: var(--pixel-blue);
+            text-align: center;
+            min-height: 600px;
+        }
+
+        .results-icon {
+            font-size: 100px;
+            margin-bottom: 20px;
+            filter: drop-shadow(4px 4px 0 rgba(0,0,0,0.3));
+            animation: bounce 1s;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .results-title {
+            font-size: 28px;
+            color: var(--pixel-yellow);
+            text-shadow: 3px 3px 0 rgba(0,0,0,0.5);
+            margin-bottom: 15px;
+        }
+
+        .results-score {
+            font-size: 16px;
+            color: var(--pixel-white);
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+            margin-bottom: 30px;
+        }
+
+        .results-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+
+        .result-stat {
+            background: rgba(255,255,255,0.9);
+            border: 4px solid var(--pixel-black);
+            padding: 20px;
+            box-shadow: 3px 3px 0 rgba(0,0,0,0.3);
+        }
+
+        .result-stat-value {
+            font-size: 32px;
+            color: var(--pixel-red);
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+            margin-bottom: 8px;
+        }
+
+        .result-stat-label {
+            font-size: 12px;
+            color: var(--pixel-black);
+            line-height: 1.5;
+        }
+
+        /* Buttons */
+        .btn {
+            font-family: 'Press Start 2P', cursive;
+            padding: 15px 30px;
+            border: 4px solid var(--pixel-black);
+            cursor: pointer;
+            transition: all 0.1s;
+            font-size: 14px;
+            box-shadow: 3px 3px 0 rgba(0,0,0,0.3);
+        }
+
+        .btn-primary {
+            background: var(--pixel-red);
+            color: var(--pixel-white);
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+        }
+
+        .btn-primary:hover {
+            background: #E53935;
+            transform: translateY(-2px);
+            box-shadow: 3px 5px 0 rgba(0,0,0,0.3);
+        }
+
+        .btn-secondary {
+            background: var(--pixel-white);
+            color: var(--pixel-black);
+        }
+
+        .btn-secondary:hover {
+            background: var(--pixel-yellow);
+            transform: translateY(-2px);
+            box-shadow: 3px 5px 0 rgba(0,0,0,0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+            box-shadow: 1px 1px 0 rgba(0,0,0,0.3);
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        /* Powerups Bar */
+        .powerups-bar {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .powerup-item {
+            background: rgba(255,255,255,0.9);
+            border: 3px solid var(--pixel-black);
+            padding: 8px 15px;
+            cursor: pointer;
+            transition: all 0.1s;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+        }
+
+        .powerup-item:hover:not(.disabled) {
+            transform: scale(1.1);
+            background: var(--pixel-yellow);
+        }
+
+        .powerup-item.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .powerup-count {
+            background: var(--pixel-red);
+            color: var(--pixel-white);
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        /* Hint Box */
+        .hint-box {
+            background: var(--pixel-yellow);
+            border: 4px solid var(--pixel-black);
+            padding: 15px;
+            margin-bottom: 20px;
+            display: none;
+            box-shadow: 3px 3px 0 rgba(0,0,0,0.3);
+        }
+
+        .hint-box.active {
+            display: block;
+            animation: slideDown 0.3s;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hint-title {
+            font-size: 14px;
+            color: var(--pixel-black);
+            margin-bottom: 8px;
+        }
+
+        .hint-text {
+    font-family: 'Poppins', sans-serif; /* Font baru */
+    font-size: 14px;
+    color: var(--pixel-black);
+    line-height: 1.6;
+}
+
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--pixel-white);
+            border: 6px solid var(--pixel-black);
+            padding: 30px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 6px 6px 0 rgba(0,0,0,0.5);
+            text-align: center;
+        }
+
+        .modal-icon {
+            font-size: 64px;
+            margin-bottom: 15px;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            color: var(--pixel-black);
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .modal-text {
+            font-size: 12px;
+            color: var(--pixel-black);
+            margin-bottom: 20px;
+            line-height: 1.8;
+        }
+
+        /* Floating pixels decoration */
+        .pixel-decoration {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: var(--pixel-white);
+            opacity: 0.3;
+            animation: float-pixel 3s ease-in-out infinite;
+        }
+
+        @keyframes float-pixel {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .game-title {
+                font-size: 24px;
+            }
+
+            .subtitle {
+                font-size: 10px;
+            }
+
+            .start-button {
+                font-size: 14px;
+                padding: 15px 30px;
+            }
+
+            .menu-buttons {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .menu-icon {
+                font-size: 24px;
+            }
+
+            .menu-label {
+                font-size: 10px;
+            }
+
+            .stat-value {
+                font-size: 12px;
+            }
+
+            .map-title {
+                font-size: 14px;
+            }
+
+            .question-text {
+                font-size: 11px;
+            }
+
+            .answer-btn {
+                font-size: 10px;
+                padding: 12px 15px;
+            }
+        }
+
+        /* Shop & Settings Screens */
+        .shop-container,
+        .settings-container,
+        .progress-container {
+            padding: 30px 20px;
+            background: var(--pixel-blue);
+            min-height: 600px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            color: var(--pixel-yellow);
+            text-align: center;
+            text-shadow: 3px 3px 0 rgba(0,0,0,0.5);
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .shop-items,
+        .achievement-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .shop-item,
+        .achievement-card {
+            background: var(--pixel-white);
+            border: 4px solid var(--pixel-black);
+            padding: 20px;
+            transition: all 0.1s;
+            box-shadow: 3px 3px 0 rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        .shop-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 3px 6px 0 rgba(0,0,0,0.3);
+        }
+
+        .shop-item-icon,
+        .achievement-icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+        }
+
+        .shop-item-name,
+        .achievement-name {
+            font-size: 12px;
+            color: var(--pixel-black);
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .shop-item-desc,
+        .achievement-desc {
+            font-size: 10px;
+            color: #666;
+            margin-bottom: 12px;
+            line-height: 1.6;
+        }
+
+        .shop-item-price {
+            font-size: 12px;
+            color: var(--pixel-orange);
+            margin-bottom: 12px;
+        }
+
+        .shop-item-btn {
+            width: 100%;
+            background: var(--pixel-green);
+            color: var(--pixel-white);
+            border: 3px solid var(--pixel-black);
+            padding: 10px;
+            cursor: pointer;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 10px;
+            box-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+        }
+
+        .shop-item-btn:hover:not(:disabled) {
+            background: #43A047;
+            transform: translateY(-2px);
+            box-shadow: 2px 4px 0 rgba(0,0,0,0.3);
+        }
+
+        .shop-item-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .shop-item.owned {
+            background: var(--pixel-yellow);
+        }
+
+        .achievement-card.unlocked {
+            background: var(--pixel-yellow);
+            border-color: var(--pixel-orange);
+        }
+
+        .achievement-icon {
+            filter: grayscale(100%);
+            opacity: 0.4;
+        }
+
+        .achievement-card.unlocked .achievement-icon {
+            filter: grayscale(0%);
+            opacity: 1;
+        }
+
+        /* Settings */
+        .settings-group {
+            margin-bottom: 25px;
+            background: rgba(255,255,255,0.1);
+            border: 3px solid rgba(255,255,255,0.3);
+            padding: 20px;
+        }
+
+        .settings-group-title {
+            font-size: 12px;
+            color: var(--pixel-yellow);
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+        }
+
+        .settings-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: rgba(255,255,255,0.9);
+            border: 3px solid var(--pixel-black);
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .settings-label {
+            font-size: 10px;
+            color: var(--pixel-black);
+        }
+
+        .settings-btn {
+            padding: 8px 15px;
+            border: 3px solid var(--pixel-black);
+            background: var(--pixel-white);
+            cursor: pointer;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 9px;
+            box-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+        }
+
+        .settings-btn.active {
+            background: var(--pixel-green);
+            color: var(--pixel-white);
+        }
+
+        .settings-btn:hover:not(.active) {
+            background: var(--pixel-yellow);
+        }
+    </style>
+</head>
+<body>
+    <!-- Pixel decorations -->
+    <div class="pixel-decoration" style="top: 10%; left: 5%; animation-delay: 0s;"></div>
+    <div class="pixel-decoration" style="top: 30%; left: 85%; animation-delay: 1s;"></div>
+    <div class="pixel-decoration" style="top: 70%; left: 10%; animation-delay: 2s;"></div>
+    <div class="pixel-decoration" style="top: 50%; right: 8%; animation-delay: 1.5s;"></div>
+
+    <div class="game-container">
+        <div class="wood-frame">
+            <!-- Top Stats Bar -->
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <span class="stat-icon">🟡</span>
+                    <span class="stat-value" id="totalPoints">460</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-icon">🏝️</span>
+                    <span class="stat-value" id="islandsCompleted">2/6</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-icon">🏆</span>
+                    <span class="stat-value" id="achievementsCount">4/12</span>
+                </div>
+            </div>
+
+            <!-- Main Menu Screen -->
+            <div class="screen active menu-screen" id="menuScreen">
+                <div class="pixel-map"></div>
+                
+                <div class="title-container">
+                    <h1 class="game-title">NUSANTARA<br>QUEST</h1>
+                    <p class="subtitle">Petualangan 8-Bit Keliling Indonesia</p>
+                </div>
+
+                <div class="start-button-container">
+                    <button class="start-button" onclick="showScreen('mapScreen')">
+                        MULAI GAME
+                    </button>
+                </div>
+
+                <div class="menu-buttons">
+    <button class="menu-icon-btn" onclick="showScreen('mapScreen')">
+        <img src="assets/icon-peta.png" alt="Peta" class="menu-icon-img">
+        <span class="menu-label">PETA</span>
+    </button>
+    <button class="menu-icon-btn" onclick="showScreen('shopScreen')">
+        <img src="assets/icon-shop.png" alt="Shop" class="menu-icon-img">
+        <span class="menu-label">SHOP</span>
+    </button>
+    <button class="menu-icon-btn" onclick="showScreen('progressScreen')">
+        <img src="assets/icon-stats.png" alt="Stats" class="menu-icon-img">
+        <span class="menu-label">STATS</span>
+    </button>
+    <button class="menu-icon-btn" onclick="showScreen('settingsScreen')">
+        <img src="assets/icon-opsi.png" alt="Opsi" class="menu-icon-img">
+        <span class="menu-label">OPSI</span>
+    </button>
+    <button class="menu-icon-btn" onclick="showHelp()">
+        <img src="assets/icon-help.png" alt="Help" class="menu-icon-img">
+        <span class="menu-label">HELP</span>
+    </button>
+</div>
+
+            </div>
+
+            <!-- Map Screen -->
+            <div class="screen" id="mapScreen">
+                <div class="map-container">
+                    <h2 class="map-title">🗺️ PETA NUSANTARA</h2>
+                    <div class="islands-grid" id="islandsGrid">
+                        <!-- Islands will be generated here -->
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-secondary" onclick="showScreen('menuScreen')">
+                            KEMBALI
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Screen -->
+            <div class="screen" id="quizScreen">
+                <div class="quiz-container">
+                    <div class="quiz-header">
+                        <div class="quiz-island" id="quizIslandName"></div>
+                        <div class="quiz-progress" id="quizProgress"></div>
+                        <div class="timer-box">
+                            <span>⏱️ </span>
+                            <span class="timer" id="timer">20</span>
+                        </div>
+                    </div>
+
+                    <!-- Powerups Bar -->
+                    <div class="powerups-bar" id="powerupsBar">
+                        <!-- Powerups will be shown here -->
+                    </div>
+
+                    <!-- Hint Box -->
+                    <div class="hint-box" id="hintBox">
+                        <div class="hint-title">💡 PETUNJUK:</div>
+                        <div class="hint-text" id="hintText"></div>
+                    </div>
+
+                    <div class="question-box">
+                        <img id="questionImage" class="question-img" src="" alt="Gambar Soal" style="display: none;">
+    
+                        <div class="question-text" id="questionText"></div>
+                    </div>
+
+                    <div class="answers-container" id="answersContainer">
+                        <!-- Answers will be generated here -->
+                    </div>
+                    
+                    <!-- No Answer Notification -->
+                    <div class="no-answer-notif" id="noAnswerNotif">
+                        ⚠️ BELUM MENJAWAB!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Screen -->
+            <div class="screen" id="resultsScreen">
+                <div class="results-container">
+                    <div class="results-icon" id="resultsIcon"></div>
+                    <h2 class="results-title" id="resultsTitle"></h2>
+                    <p class="results-score" id="resultsScore"></p>
+                    
+                    <div class="results-stats">
+                        <div class="result-stat">
+                            <div class="result-stat-value" id="correctAnswers">0</div>
+                            <div class="result-stat-label">JAWABAN<br>BENAR</div>
+                        </div>
+                        <div class="result-stat">
+                            <div class="result-stat-value" id="earnedPoints">0</div>
+                            <div class="result-stat-label">POIN<br>DIDAPAT</div>
+                        </div>
+                        <div class="result-stat">
+                            <div class="result-stat-value" id="bonusPoints">0</div>
+                            <div class="result-stat-label">BONUS</div>
+                        </div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="showScreen('mapScreen')">
+                            PETA
+                        </button>
+                        <button class="btn btn-secondary" onclick="showScreen('menuScreen')">
+                            MENU
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shop Screen -->
+            <div class="screen" id="shopScreen">
+                <div class="shop-container">
+                    <h2 class="section-title">🛒 TOKO ITEM</h2>
+                    
+                    <h3 class="section-title" style="font-size: 12px;">💪 POWER-UPS</h3>
+                    <div class="shop-items" id="powerupsShop"></div>
+
+                    <div class="btn-group">
+                        <button class="btn btn-secondary" onclick="showScreen('menuScreen')">
+                            KEMBALI
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Screen -->
+            <div class="screen" id="settingsScreen">
+                <div class="settings-container">
+                    <h2 class="section-title">⚙️ PENGATURAN</h2>
+
+                    <div class="settings-group">
+                        <h3 class="settings-group-title">🔊 AUDIO</h3>
+                        <div class="settings-item">
+                            <span class="settings-label">SUARA</span>
+                            <div>
+                                <button class="settings-btn active" onclick="toggleSound(true)">ON</button>
+                                <button class="settings-btn" onclick="toggleSound(false)">OFF</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <h3 class="settings-group-title">🎮 GAMEPLAY</h3>
+                        <div class="settings-item">
+                            <span class="settings-label">WAKTU</span>
+                            <div>
+                                <button class="settings-btn" onclick="setTimer(10)">CEPAT</button>
+                                <button class="settings-btn active" onclick="setTimer(20)">NORMAL</button>
+                                <button class="settings-btn" onclick="setTimer(0)">SANTAI</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <h3 class="settings-group-title">🔄 DATA</h3>
+                        <div class="settings-item">
+                            <span class="settings-label">RESET</span>
+                            <button class="btn btn-secondary" onclick="resetProgress()" style="padding: 8px 15px; font-size: 10px;">
+                                RESET
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button class="btn btn-secondary" onclick="showScreen('menuScreen')">
+                            KEMBALI
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Screen -->
+            <div class="screen" id="progressScreen">
+                <div class="progress-container">
+                    <h2 class="section-title">📊 PROGRESS</h2>
+                    
+                    <div class="results-stats" style="margin-bottom: 40px;">
+                        <div class="result-stat">
+                            <div class="result-stat-value" id="totalQuestionsAnswered">0</div>
+                            <div class="result-stat-label">TOTAL<br>SOAL</div>
+                        </div>
+                        <div class="result-stat">
+                            <div class="result-stat-value" id="accuracyRate">0%</div>
+                            <div class="result-stat-label">AKURASI</div>
+                        </div>
+                        <div class="result-stat">
+                            <div class="result-stat-value" id="playTime">0</div>
+                            <div class="result-stat-label">WAKTU<br>(MENIT)</div>
+                        </div>
+                    </div>
+
+                    <div class="achievement-grid" id="achievementGrid"></div>
+
+                    <div class="btn-group">
+                        <button class="btn btn-secondary" onclick="showScreen('menuScreen')">
+                            KEMBALI
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div class="modal-icon" id="modalIcon"></div>
+            <h3 class="modal-title" id="modalTitle"></h3>
+            <p class="modal-text" id="modalText"></p>
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="closeModal()">OK</button>
+            </div>
+        </div>
+    </div>
+
+   <script>
+    // ========== GAME STATE ==========
+    const gameState = {
+        points: 460,
+        islands: [
+            {
+                id: 'sumatra',
+                name: 'PULAU SUMATRA',
+                icon: '🌋',
+                unlocked: true,
+                completed: false,
+                score: 0,
+                totalQuestions: 5
+            },
+            {
+                id: 'jawa',
+                name: 'PULAU JAWA',
+                icon: '🏛️',
+                unlocked: false,
+                completed: false,
+                score: 0,
+                totalQuestions: 5
+            },
+            {
+                id: 'kalimantan',
+                name: 'KALIMANTAN',
+                icon: '🦧',
+                unlocked: false,
+                completed: false,
+                score: 0,
+                totalQuestions: 5
+            },
+            {
+                id: 'sulawesi',
+                name: 'SULAWESI',
+                icon: '🦎',
+                unlocked: false,
+                completed: false,
+                score: 0,
+                totalQuestions: 5
+            },
+            {
+                id: 'bali',
+                name: 'PULAU BALI',
+                icon: '🏖️',
+                unlocked: false,
+                completed: false,
+                score: 0,
+                totalQuestions: 5
+            },
+            {
+                id: 'papua',
+                name: 'PULAU PAPUA',
+                icon: '🦜',
+                unlocked: false,
+                completed: false,
+                score: 0,
+                totalQuestions: 5
+            }
+        ],
+        currentIsland: null,
+        currentQuestionIndex: 0,
+        quizAnswers: [],
+        settings: {
+            soundEnabled: true,
+            timerDuration: 20
+        },
+        inventory: {
+            hints: 2,
+            timeBoosts: 1,
+            skipAnswers: 0
+        },
+        achievements: [],
+        stats: {
+            totalQuestions: 0,
+            correctAnswers: 0,
+            playTime: 0
+        }
+    };
+
+    // ========== QUESTIONS DATABASE ==========
+// ========== QUESTIONS DATABASE - JAWABAN DIACAK ==========
+const questionsDB = {
+  sumatra: [
+    {
+      question: "Apa nama rumah adat pada gambar di atas?",
+      image: "assets/rumah-gadang.jpg", // <-- Tambahkan baris ini (sesuaikan nama file)
+      answers: ["Rumah Gadang", "Rumah Joglo", "Rumah Honai", "Rumah Tongkonan"],
+      correct: 0,
+      hint: "Atapnya runcing seperti tanduk kerbau."
+    },
+    {
+      question: "Rumah adat 'Rumah Gadang' berasal dari daerah mana?",
+      answers: ["Betawi (Jakarta)", "Toraja (Sulawesi)", "Asmat (Papua)", "Minangkabau (Sumatra Barat)"],
+      correct: 3,
+      hint: "Atapnya melengkung seperti tanduk."
+    },
+    {
+      question: "Makanan khas Palembang yang terkenal adalah...",
+      answers: ["Rendang", "Pempek", "Papeda", "Gudeg"],
+      correct: 1,
+      hint: "Biasanya dimakan dengan kuah cuko."
+    },
+    {
+      question: "Salah satu hewan langka di Sumatra adalah...",
+      answers: ["Anoa", "Komodo", "Harimau Sumatra", "Cendrawasih"],
+      correct: 2,
+      hint: "Hewan ini sejenis kucing besar."
+    },
+    {
+      question: "Provinsi paling ujung barat Indonesia adalah...",
+      answers: ["Kalimantan Timur", "Aceh", "NTT", "Papua"],
+      correct: 1,
+      hint: "Terkenal dengan Masjid Raya Baiturrahman."
+    }
+  ],
+
+  jawa: [
+    {
+      question: "Ibu kota Indonesia berada di pulau...",
+      answers: ["Papua", "Kalimantan", "Sumatra", "Jawa"],
+      correct: 3,
+      hint: "Jakarta berada di pulau ini."
+    },
+    {
+      question: "Candi Borobudur berada di provinsi...",
+      answers: ["Jawa Tengah", "Bali", "Jawa Barat", "Aceh"],
+      correct: 0,
+      hint: "Dekat dengan Magelang."
+    },
+    {
+      question: "Makanan khas Yogyakarta yang manis adalah...",
+      answers: ["Papeda", "Coto Makassar", "Pempek", "Gudeg"],
+      correct: 3,
+      hint: "Biasanya dari nangka muda."
+    },
+    {
+      question: "Gunung berapi terkenal di Jawa Timur adalah...",
+      answers: ["Rinjani", "Bromo", "Jayawijaya", "Kerinci"],
+      correct: 1,
+      hint: "Ada lautan pasir."
+    },
+    {
+      question: "Batik diakui sebagai budaya Indonesia. Salah satu daerah batik terkenal adalah...",
+      answers: ["Manado", "Sorong", "Pekalongan", "Ambon"],
+      correct: 2,
+      hint: "Kota batik di Jawa Tengah."
+    }
+  ],
+
+  kalimantan: [
+    {
+      question: "Kalimantan dikenal juga sebagai pulau dengan hutan...",
+      answers: ["Gurun", "Tundra", "Salju", "Hujan tropis"],
+      correct: 3,
+      hint: "Hutannya lebat dan banyak sungai."
+    },
+    {
+      question: "Hewan khas Kalimantan yang terkenal adalah...",
+      answers: ["Cendrawasih", "Orangutan", "Komodo", "Kanguru"],
+      correct: 1,
+      hint: "Primata berambut cokelat kemerahan."
+    },
+    {
+      question: "Salah satu sungai panjang di Kalimantan adalah Sungai...",
+      answers: ["Brantas", "Ciliwung", "Kapuas", "Bengawan Solo"],
+      correct: 2,
+      hint: "Terkenal di Kalimantan Barat."
+    },
+    {
+      question: "Kota Banjarmasin terkenal dengan pasar...",
+      answers: ["Malam", "Terapung", "Hewan", "Modern"],
+      correct: 1,
+      hint: "Jual beli di atas perahu."
+    },
+    {
+      question: "Pulau Kalimantan berada di wilayah Indonesia bagian...",
+      answers: ["Timur", "Barat", "Tengah", "Selatan saja"],
+      correct: 2,
+      hint: "Letaknya di antara Sumatra dan Sulawesi."
+    }
+  ],
+
+  sulawesi: [
+    {
+      question: "Rumah adat Toraja yang atapnya melengkung disebut...",
+      answers: ["Joglo", "Tongkonan", "Honai", "Rumah Gadang"],
+      correct: 1,
+      hint: "Berasal dari Tana Toraja."
+    },
+    {
+      question: "Hewan khas Sulawesi yang kecil mirip kerbau adalah...",
+      answers: ["Gajah", "Komodo", "Anoa", "Badak"],
+      correct: 2,
+      hint: "Hidup di Sulawesi."
+    },
+    {
+      question: "Makanan khas Makassar yang terkenal adalah...",
+      answers: ["Gudeg", "Pempek", "Rendang", "Coto Makassar"],
+      correct: 3,
+      hint: "Berkuah dan gurih."
+    },
+    {
+      question: "Sulawesi memiliki bentuk pulau yang mirip huruf...",
+      answers: ["S", "O", "K", "L"],
+      correct: 2,
+      hint: "Punya banyak 'lengan'."
+    },
+    {
+      question: "Taman laut terkenal di Sulawesi Utara adalah...",
+      answers: ["Raja Ampat", "Kawah Ijen", "Bunaken", "Danau Toba"],
+      correct: 2,
+      hint: "Tempat diving terkenal."
+    }
+  ],
+
+  bali: [
+    {
+      question: "Bali berada di Indonesia bagian...",
+      answers: ["Utara", "Timur jauh", "Tengah", "Barat"],
+      correct: 2,
+      hint: "Dekat dengan Jawa Timur."
+    },
+    {
+      question: "Hari raya besar umat Hindu di Bali yang identik dengan suasana sunyi adalah...",
+      answers: ["Natal", "Nyepi", "Waisak", "Lebaran"],
+      correct: 1,
+      hint: "Sehari tidak ada aktivitas ramai."
+    },
+    {
+      question: "Tari Bali yang terkenal dan menggunakan gerakan mata adalah...",
+      answers: ["Tari Piring", "Tari Jaipong", "Tari Saman", "Tari Kecak"],
+      correct: 3,
+      hint: "Sering ada suara 'cak cak'."
+    },
+    {
+      question: "Salah satu tempat wisata terkenal di Bali adalah...",
+      answers: ["Monas", "Tanah Lot", "Lawang Sewu", "Jam Gadang"],
+      correct: 1,
+      hint: "Pura di atas batu dekat laut."
+    },
+    {
+      question: "Makanan khas Bali yang populer adalah...",
+      answers: ["Papeda", "Soto Banjar", "Ayam Betutu", "Pempek"],
+      correct: 2,
+      hint: "Ayam berbumbu khas Bali."
+    }
+  ],
+
+  papua: [
+    {
+      question: "Papua berada di Indonesia bagian...",
+      answers: ["Selatan", "Tengah", "Barat", "Timur"],
+      correct: 3,
+      hint: "Paling dekat dengan Papua Nugini."
+    },
+    {
+      question: "Makanan khas Papua yang terbuat dari sagu adalah...",
+      answers: ["Gudeg", "Papeda", "Pempek", "Rendang"],
+      correct: 1,
+      hint: "Teksturnya lengket seperti lem."
+    },
+    {
+      question: "Burung khas Papua yang terkenal indah adalah...",
+      answers: ["Merak", "Kakatua Maluku", "Elang Jawa", "Cendrawasih"],
+      correct: 3,
+      hint: "Sering disebut burung surga."
+    },
+    {
+      question: "Rumah adat Papua yang bentuknya bulat kecil disebut...",
+      answers: ["Honai", "Tongkonan", "Rumah Gadang", "Joglo"],
+      correct: 0,
+      hint: "Biasanya dari jerami dan kayu."
+    },
+    {
+      question: "Raja Ampat terkenal karena keindahan...",
+      answers: ["Salju abadi", "Laut dan terumbu karang", "Gurun pasir", "Hutan bambu"],
+      correct: 1,
+      hint: "Tempat snorkeling/diving."
+    }
+  ]
+};
+
+
+    // ========== SHOP ITEMS ==========
+    const shopItems = {
+        powerups: [
+            {
+                id: 'hint',
+                name: 'PETUNJUK',
+                icon: '💡',
+                desc: 'Tampilkan petunjuk soal',
+                price: 50,
+                type: 'consumable'
+            },
+            {
+                id: 'timeBoost',
+                name: 'TAMBAH WAKTU',
+                icon: '⏰',
+                desc: 'Tambah 10 detik',
+                price: 40,
+                type: 'consumable'
+            },
+            {
+                id: 'skipAnswer',
+                name: 'HAPUS JAWABAN',
+                icon: '❌',
+                desc: 'Hapus 1 jawaban salah',
+                price: 70,
+                type: 'consumable'
+            }
+        ]
+    };
+
+    // ========== ACHIEVEMENTS ==========
+    const achievements = [
+        { id: 'firstisland', name: 'PENJELAJAH PEMULA', icon: '🎯', desc: 'Selesaikan pulau pertama', unlocked: false },
+        { id: 'perfectscore', name: 'SEMPURNA!', icon: '💯', desc: 'Dapatkan skor sempurna', unlocked: false },
+        { id: 'allislands', name: 'MASTER NUSANTARA', icon: '👑', desc: 'Selesaikan semua pulau', unlocked: false },
+        { id: 'speeddemon', name: 'JAWABAN KILAT', icon: '⚡', desc: 'Jawab 5 soal cepat', unlocked: false },
+        { id: 'collector', name: 'KOLEKTOR POIN', icon: '💰', desc: 'Kumpulkan 1000 poin', unlocked: false },
+        { id: 'nomistakes', name: 'TANPA KESALAHAN', icon: '✨', desc: 'Jawab 10 soal benar', unlocked: false },
+        { id: 'shopper', name: 'PEMBELI SETIA', icon: '🛒', desc: 'Beli 5 item', unlocked: false },
+        { id: 'sumatraexpert', name: 'AHLI SUMATRA', icon: '🌋', desc: 'Selesaikan Sumatra', unlocked: false },
+        { id: 'jawaexpert', name: 'AHLI JAWA', icon: '🏛️', desc: 'Selesaikan Jawa', unlocked: false },
+        { id: 'explorer', name: 'PENJELAJAH SEJATI', icon: '🗺️', desc: 'Kunjungi semua pulau', unlocked: false },
+        { id: 'timemaster', name: 'MASTER WAKTU', icon: '⏱️', desc: 'Selesai dengan sisa waktu >50%', unlocked: false },
+        { id: 'comeback', name: 'COMEBACK KING', icon: '🔥', desc: 'Benar semua setelah salah 2x', unlocked: false }
+    ];
+
+    // ========== AUDIO MANAGER ==========
+    const audio = {
+        bgmMenu: null,
+        bgmQuiz: null,
+        sfxCorrect: null,
+        sfxWrong: null,
+        sfxClick: null,
+        sfxWin: null,
+        sfxPowerup: null,
+        
+        init() {
+            this.bgmMenu = document.getElementById('bgmMenu');
+            this.bgmQuiz = document.getElementById('bgmQuiz');
+            this.sfxCorrect = document.getElementById('sfxCorrect');
+            this.sfxWrong = document.getElementById('sfxWrong');
+            this.sfxClick = document.getElementById('sfxClick');
+            this.sfxWin = document.getElementById('sfxWin');
+            this.sfxPowerup = document.getElementById('sfxPowerup');
+            
+            // Set volume
+            if (this.bgmMenu) this.bgmMenu.volume = 0.3;
+            if (this.bgmQuiz) this.bgmQuiz.volume = 0.3;
+            if (this.sfxCorrect) this.sfxCorrect.volume = 0.5;
+            if (this.sfxWrong) this.sfxWrong.volume = 0.5;
+            if (this.sfxClick) this.sfxClick.volume = 0.4;
+            if (this.sfxWin) this.sfxWin.volume = 0.6;
+            if (this.sfxPowerup) this.sfxPowerup.volume = 0.5;
+        },
+        
+        playBGM(type) {
+            if (!gameState.settings.soundEnabled) return;
+            
+            // Stop all BGM
+            this.stopAllBGM();
+            
+            // Play selected BGM
+            if (type === 'menu' && this.bgmMenu) {
+                this.bgmMenu.currentTime = 0;
+                this.bgmMenu.play().catch(e => console.log('Audio play failed:', e));
+            } else if (type === 'quiz' && this.bgmQuiz) {
+                this.bgmQuiz.currentTime = 0;
+                this.bgmQuiz.play().catch(e => console.log('Audio play failed:', e));
+            }
+        },
+        
+        stopAllBGM() {
+            if (this.bgmMenu) this.bgmMenu.pause();
+            if (this.bgmQuiz) this.bgmQuiz.pause();
+        },
+        
+        playSFX(type) {
+            if (!gameState.settings.soundEnabled) return;
+            
+            let sfx = null;
+            if (type === 'correct') sfx = this.sfxCorrect;
+            else if (type === 'wrong') sfx = this.sfxWrong;
+            else if (type === 'click') sfx = this.sfxClick;
+            else if (type === 'win') sfx = this.sfxWin;
+            else if (type === 'powerup') sfx = this.sfxPowerup;
+            
+            if (sfx) {
+                sfx.currentTime = 0;
+                sfx.play().catch(e => console.log('Audio play failed:', e));
+            }
+        }
+    };
+
+    // ========== INITIALIZE GAME ==========
+    function initGame() {
+        loadGameState();
+        renderIslands();
+        updateStats();
+        renderShop();
+        renderAchievements();
+        
+        // Initialize audio
+        audio.init();
+        audio.playBGM('menu');
+    }
+
+    // ========== LOAD/SAVE GAME STATE ==========
+    function loadGameState() {
+        const saved = localStorage.getItem('jelajahNusantaraPixelState');
+        if (saved) {
+            const savedState = JSON.parse(saved);
+            Object.assign(gameState, savedState);
+            Object.assign(achievements, savedState.achievements || achievements);
+        }
+    }
+
+    function saveGameState() {
+        const stateToSave = {
+            ...gameState,
+            achievements: achievements
+        };
+        localStorage.setItem('jelajahNusantaraPixelState', JSON.stringify(stateToSave));
+    }
+
+    // ========== SCREEN MANAGEMENT ==========
+    function showScreen(screenId) {
+        audio.playSFX('click');
+        
+        document.querySelectorAll('.screen').forEach(screen => {
+            screen.classList.remove('active');
+        });
+        
+        document.getElementById(screenId).classList.add('active');
+        
+        // Play appropriate BGM
+        if (screenId === 'menuScreen') {
+            audio.playBGM('menu');
+        } else if (screenId === 'quizScreen') {
+            audio.playBGM('quiz');
+        } else if (screenId === 'mapScreen') {
+            audio.playBGM('menu');
+        }
+        
+        if (screenId === 'mapScreen') {
+            renderIslands();
+        } else if (screenId === 'progressScreen') {
+            updateProgressScreen();
+        }
+    }
+
+    // ========== RENDER ISLANDS ==========
+    function renderIslands() {
+        const grid = document.getElementById('islandsGrid');
+        grid.innerHTML = '';
+        
+        gameState.islands.forEach((island, index) => {
+            const card = document.createElement('div');
+            card.className = `island-card island-${island.id} ${!island.unlocked ? 'locked' : ''} ${island.completed ? 'completed' : ''}`;
+
+            
+            if (island.unlocked) {
+                card.onclick = () => startQuiz(island.id);
+            }
+            
+            card.innerHTML = `
+                ${!island.unlocked ? '<div class="island-lock">🔒</div>' : ''}
+                <div class="island-icon">${island.icon}</div>
+                <div class="island-name">${island.name}</div>
+                <div class="island-progress">
+                    ${island.completed ? '✅ SELESAI' : `${island.score}/${island.totalQuestions}`}
+                </div>
+            `;
+            
+            grid.appendChild(card);
+        });
+    }
+
+    // ========== START QUIZ ==========
+    let timerInterval;
+    let timeLeft;
+
+    function startQuiz(islandId) {
+        const island = gameState.islands.find(i => i.id === islandId);
+        if (!island || !island.unlocked) return;
+        
+        gameState.currentIsland = island;
+        gameState.currentQuestionIndex = 0;
+        gameState.quizAnswers = [];
+        
+        showScreen('quizScreen');
+        renderPowerupsBar();
+        showQuestion();
+    }
+
+    // ========== RENDER POWERUPS BAR ==========
+    function renderPowerupsBar() {
+        const bar = document.getElementById('powerupsBar');
+        bar.innerHTML = '';
+        
+        if (gameState.inventory.hints > 0) {
+            const hint = document.createElement('div');
+            hint.className = 'powerup-item';
+            hint.onclick = useHint;
+            hint.innerHTML = `
+                <span>💡</span>
+                <span class="powerup-count">${gameState.inventory.hints}</span>
+            `;
+            bar.appendChild(hint);
+        }
+        
+        if (gameState.inventory.timeBoosts > 0) {
+            const time = document.createElement('div');
+            time.className = 'powerup-item';
+            time.onclick = useTimeBoost;
+            time.innerHTML = `
+                <span>⏰</span>
+                <span class="powerup-count">${gameState.inventory.timeBoosts}</span>
+            `;
+            bar.appendChild(time);
+        }
+        
+        if (gameState.inventory.skipAnswers > 0) {
+            const skip = document.createElement('div');
+            skip.className = 'powerup-item';
+            skip.onclick = useSkipAnswer;
+            skip.innerHTML = `
+                <span>❌</span>
+                <span class="powerup-count">${gameState.inventory.skipAnswers}</span>
+            `;
+            bar.appendChild(skip);
+        }
+    }
+
+    // ========== SHOW QUESTION ==========
+    function showQuestion() {
+        const island = gameState.currentIsland;
+        const questions = questionsDB[island.id];
+        const question = questions[gameState.currentQuestionIndex];
+        
+        document.getElementById('quizIslandName').textContent = island.name;
+        document.getElementById('quizProgress').textContent = `SOAL ${gameState.currentQuestionIndex + 1}/${questions.length}`;
+        document.getElementById('questionText').textContent = question.question;
+        
+        // Hide hint box
+        document.getElementById('hintBox').classList.remove('active');
+        
+        // Hide no answer notification
+        const notif = document.getElementById('noAnswerNotif');
+        if (notif) {
+            notif.classList.remove('show');
+        }
+        
+        // Render answers
+        const container = document.getElementById('answersContainer');
+        container.innerHTML = '';
+        
+        question.answers.forEach((answer, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'answer-btn';
+            btn.textContent = answer;
+            btn.onclick = () => selectAnswer(index);
+            container.appendChild(btn);
+        });
+        
+        // Start timer
+        startTimer();
+    }
+
+    // ========== START TIMER ==========
+    function startTimer() {
+        clearInterval(timerInterval);
+        timeLeft = gameState.settings.timerDuration;
+        
+        if (timeLeft === 0) return;
+        
+        updateTimerDisplay();
+        
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            updateTimerDisplay();
+            
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                selectAnswer(-1);
+            }
+        }, 1000);
+    }
+
+    function updateTimerDisplay() {
+        const timer = document.getElementById('timer');
+        timer.textContent = timeLeft;
+        
+        if (timeLeft <= 5) {
+            timer.classList.add('warning');
+        } else {
+            timer.classList.remove('warning');
+        }
+    }
+
+    // ========== SELECT ANSWER ==========
+    function selectAnswer(answerIndex) {
+        clearInterval(timerInterval);
+        
+        const island = gameState.currentIsland;
+        const questions = questionsDB[island.id];
+        const question = questions[gameState.currentQuestionIndex];
+        
+        // Tampilkan notif jika tidak menjawab
+        if (answerIndex === -1) {
+            const notif = document.getElementById('noAnswerNotif');
+            if (notif) {
+                notif.classList.add('show');
+                audio.playSFX('wrong');
+            }
+        }
+        
+        const correct = answerIndex === question.correct;
+        
+        gameState.quizAnswers.push({ correct: correct, timeLeft: timeLeft });
+        gameState.stats.totalQuestions++;
+        
+        if (correct) {
+            gameState.stats.correctAnswers++;
+            audio.playSFX('correct');
+        } else if (answerIndex !== -1) {
+            audio.playSFX('wrong');
+        }
+        
+        // Tampilkan jawaban benar/salah
+        const buttons = document.querySelectorAll('.answer-btn');
+        buttons.forEach((btn, index) => {
+            btn.disabled = true;
+            if (index === question.correct) {
+                btn.classList.add('correct');
+            } else if (index === answerIndex) {
+                btn.classList.add('wrong');
+            }
+        });
+        
+        // Lanjut ke soal berikutnya atau hasil
+        setTimeout(() => {
+            gameState.currentQuestionIndex++;
+            if (gameState.currentQuestionIndex < questions.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }, 1500);
+    }
+
+    // ========== SHOW RESULTS ==========
+    function showResults() {
+        const island = gameState.currentIsland;
+        const correctCount = gameState.quizAnswers.filter(a => a.correct).length;
+        const totalQuestions = gameState.quizAnswers.length;
+        const percentage = Math.round((correctCount / totalQuestions) * 100);
+        
+        // Hitung poin
+        let earnedPoints = correctCount * 20;
+        let bonusPoints = 0;
+        
+        // Bonus untuk skor sempurna
+        if (percentage === 100) {
+            bonusPoints += 100;
+            unlockAchievement('perfectscore');
+        }
+        
+        // Bonus untuk skor bagus
+        if (correctCount >= island.totalQuestions * 0.8) {
+            bonusPoints += 50;
+        }
+        
+        const totalPoints = earnedPoints + bonusPoints;
+        gameState.points += totalPoints;
+        
+        // Update island score
+        island.score = Math.max(island.score, correctCount);
+        
+        if (correctCount === totalQuestions) {
+            island.completed = true;
+            
+            // Unlock pulau berikutnya
+            const currentIndex = gameState.islands.findIndex(i => i.id === island.id);
+            if (currentIndex < gameState.islands.length - 1) {
+                gameState.islands[currentIndex + 1].unlocked = true;
+            }
+            
+            // Achievement untuk pulau Sumatra
+            if (island.id === 'sumatra' && percentage === 100) {
+                unlockAchievement('sumatraexpert');
+            }
+        }
+        
+        // Achievement untuk menyelesaikan pulau pertama
+        const completedCount = gameState.islands.filter(i => i.completed).length;
+        if (completedCount === 1) {
+            unlockAchievement('firstisland');
+        }
+        
+        // Achievement untuk semua pulau
+        if (completedCount === gameState.islands.length) {
+            unlockAchievement('allislands');
+        }
+        
+        // Achievement untuk 1000 poin
+        if (gameState.points >= 1000) {
+            unlockAchievement('collector');
+        }
+        
+        // Play win sound
+        if (percentage >= 60) {
+            audio.playSFX('win');
+        }
+        
+        // Simpan state
+        saveGameState();
+        updateStats();
+        
+        // Tampilkan layar hasil
+        showScreen('resultsScreen');
+        
+        // Set icon dan text berdasarkan performa
+        if (percentage >= 80) {
+            document.getElementById('resultsIcon').textContent = '🏆';
+            document.getElementById('resultsTitle').textContent = 'LUAR BIASA!';
+        } else if (percentage >= 60) {
+            document.getElementById('resultsIcon').textContent = '⭐';
+            document.getElementById('resultsTitle').textContent = 'BAGUS!';
+        } else {
+            document.getElementById('resultsIcon').textContent = '😢';
+            document.getElementById('resultsTitle').textContent = 'COBA LAGI!';
+        }
+        
+        document.getElementById('resultsScore').textContent = `${island.name} - ${percentage}% BENAR`;
+        document.getElementById('correctAnswers').textContent = correctCount;
+        document.getElementById('earnedPoints').textContent = earnedPoints;
+        document.getElementById('bonusPoints').textContent = bonusPoints;
+    }
+
+    // ========== POWERUPS ==========
+    function useHint() {
+        if (gameState.inventory.hints <= 0) return;
+        
+        audio.playSFX('powerup');
+        
+        const island = gameState.currentIsland;
+        const questions = questionsDB[island.id];
+        const question = questions[gameState.currentQuestionIndex];
+        
+        document.getElementById('hintText').textContent = question.hint;
+        document.getElementById('hintBox').classList.add('active');
+        
+        gameState.inventory.hints--;
+        renderPowerupsBar();
+        saveGameState();
+    }
+
+    function useTimeBoost() {
+        if (gameState.inventory.timeBoosts <= 0) return;
+        
+        audio.playSFX('powerup');
+        
+        timeLeft += 10;
+        updateTimerDisplay();
+        
+        gameState.inventory.timeBoosts--;
+        renderPowerupsBar();
+        saveGameState();
+        
+        showModal('⏰', 'WAKTU DITAMBAH!', '+10 detik ditambahkan');
+    }
+
+    function useSkipAnswer() {
+        if (gameState.inventory.skipAnswers <= 0) return;
+        
+        audio.playSFX('powerup');
+        
+        const island = gameState.currentIsland;
+        const questions = questionsDB[island.id];
+        const question = questions[gameState.currentQuestionIndex];
+        
+        const buttons = document.querySelectorAll('.answer-btn');
+        const wrongAnswers = [];
+        
+        buttons.forEach((btn, index) => {
+            if (index !== question.correct) {
+                wrongAnswers.push({ btn, index });
+            }
+        });
+        
+        if (wrongAnswers.length > 0) {
+            const randomWrong = wrongAnswers[Math.floor(Math.random() * wrongAnswers.length)];
+            randomWrong.btn.style.opacity = '0.3';
+            randomWrong.btn.style.pointerEvents = 'none';
+        }
+        
+        gameState.inventory.skipAnswers--;
+        renderPowerupsBar();
+        saveGameState();
+    }
+
+    // ========== SHOP ==========
+    function renderShop() {
+        const container = document.getElementById('powerupsShop');
+        container.innerHTML = '';
+        
+        shopItems.powerups.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'shop-item';
+            
+            const canAfford = gameState.points >= item.price;
+            
+            card.innerHTML = `
+                <div class="shop-item-icon">${item.icon}</div>
+                <div class="shop-item-name">${item.name}</div>
+                <div class="shop-item-desc">${item.desc}</div>
+                <div class="shop-item-price">🟡 ${item.price}</div>
+                <button class="shop-item-btn" ${!canAfford ? 'disabled' : ''} onclick="buyItem('${item.id}', ${item.price}, '${item.type}')">
+                    ${canAfford ? 'BELI' : 'KURANG POIN'}
+                </button>
+            `;
+            
+            container.appendChild(card);
+        });
+    }
+
+    function buyItem(itemId, price, type) {
+        if (gameState.points < price) {
+            showModal('❌', 'POIN TIDAK CUKUP', `Kamu perlu ${price} poin`);
+            return;
+        }
+        
+        gameState.points -= price;
+        
+        if (itemId === 'hint') gameState.inventory.hints++;
+        if (itemId === 'timeBoost') gameState.inventory.timeBoosts++;
+        if (itemId === 'skipAnswer') gameState.inventory.skipAnswers++;
+        
+        saveGameState();
+        updateStats();
+        renderShop();
+        
+        showModal('✅', 'PEMBELIAN BERHASIL!', 'Item ditambahkan ke inventori');
+    }
+
+    // ========== SETTINGS ==========
+    function toggleSound(enabled) {
+        gameState.settings.soundEnabled = enabled;
+        
+        // Update button UI
+        document.querySelectorAll('.settings-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        
+        if (enabled) {
+            audio.playBGM('menu');
+        } else {
+            audio.stopAllBGM();
+        }
+        
+        saveGameState();
+    }
+
+    function setTimer(duration) {
+        gameState.settings.timerDuration = duration;
+        saveGameState();
+    }
+
+    function resetProgress() {
+        if (confirm('Reset semua progress?')) {
+            localStorage.removeItem('jelajahNusantaraPixelState');
+            location.reload();
+        }
+    }
+
+    // ========== ACHIEVEMENTS ==========
+    function unlockAchievement(achievementId) {
+        const achievement = achievements.find(a => a.id === achievementId);
+        if (achievement && !achievement.unlocked) {
+            achievement.unlocked = true;
+            showModal('🏆', 'ACHIEVEMENT!', `${achievement.name}\n${achievement.desc}`);
+            saveGameState();
+        }
+    }
+
+    function renderAchievements() {
+        const grid = document.getElementById('achievementGrid');
+        grid.innerHTML = '';
+        
+        achievements.forEach(achievement => {
+            const card = document.createElement('div');
+            card.className = `achievement-card ${achievement.unlocked ? 'unlocked' : ''}`;
+            
+            card.innerHTML = `
+                <div class="achievement-icon">${achievement.icon}</div>
+                <div class="achievement-name">${achievement.name}</div>
+                <div class="achievement-desc">${achievement.desc}</div>
+            `;
+            
+            grid.appendChild(card);
+        });
+    }
+
+    // ========== UPDATE STATS ==========
+    function updateStats() {
+        document.getElementById('totalPoints').textContent = gameState.points;
+        
+        const completedCount = gameState.islands.filter(i => i.completed).length;
+        document.getElementById('islandsCompleted').textContent = `${completedCount}/6`;
+        
+        const unlockedAchievements = achievements.filter(a => a.unlocked).length;
+        document.getElementById('achievementsCount').textContent = `${unlockedAchievements}/12`;
+    }
+
+    function updateProgressScreen() {
+        document.getElementById('totalQuestionsAnswered').textContent = gameState.stats.totalQuestions;
+        
+        const accuracy = gameState.stats.totalQuestions > 0 
+            ? Math.round((gameState.stats.correctAnswers / gameState.stats.totalQuestions) * 100) 
+            : 0;
+        document.getElementById('accuracyRate').textContent = `${accuracy}%`;
+        document.getElementById('playTime').textContent = Math.round(gameState.stats.playTime / 60);
+        
+        renderAchievements();
+    }
+
+    // ========== MODAL ==========
+    function showModal(icon, title, text) {
+        document.getElementById('modalIcon').textContent = icon;
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalText').textContent = text;
+        document.getElementById('modal').classList.add('active');
+    }
+
+    function closeModal() {
+        document.getElementById('modal').classList.remove('active');
+    }
+
+    function showHelp() {
+        showModal('❓', 'CARA BERMAIN', 'Pilih pulau di peta, jawab 5 soal. Dapatkan poin dan beli item di shop!');
+    }
+
+    // ========== INITIALIZE ==========
+    window.onload = initGame;
+
+    // Track play time
+    setInterval(() => {
+        gameState.stats.playTime += 1;
+        if (gameState.stats.playTime % 60 === 0) {
+            saveGameState();
+        }
+    }, 1000);
+</script>
+
+        <!-- Modal -->
+    <div class="modal" id="modal">
+        <!-- ... modal content ... -->
+    </div>
+
+    <!-- Audio Elements -->
+    <audio id="bgmMenu" loop>
+        <source src="assets/bgm-menu.mp3" type="audio/mpeg">
+    </audio>
+    
+    <audio id="bgmQuiz" loop>
+        <source src="assets/bgm-quiz.mp3" type="audio/mpeg">
+    </audio>
+    
+    <audio id="sfxCorrect">
+        <source src="assets/correct.mp3" type="audio/mpeg">
+    </audio>
+    
+    <audio id="sfxWrong">
+        <source src="assets/wrong.mp3" type="audio/mpeg">
+    </audio>
+    
+    <audio id="sfxClick">
+        <source src="assets/click.mp3" type="audio/mpeg">
+    </audio>
+    
+    <audio id="sfxWin">
+        <source src="assets/win.mp3" type="audio/mpeg">
+    </audio>
+    
+    <audio id="sfxPowerup">
+        <source src="assets/powerup.mp3" type="audio/mpeg">
+</body>
+</html>
